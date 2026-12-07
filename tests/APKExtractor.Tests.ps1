@@ -292,7 +292,7 @@ Describe 'Parsers' {
                 '    versionCode=1 minSdk=21 targetSdk=21'
                 '    versionName=0.1'
             )
-            $detail = ConvertFrom-ApkeDumpsys -Line $lines -PackageName 'com.example.app'
+            $detail = ConvertFrom-ApkeDumpsysOutput -Line $lines -PackageName 'com.example.app'
 
             $detail.VersionName | Should -Be '5.6.7'
             $detail.VersionCode | Should -Be 1234
@@ -309,13 +309,13 @@ Describe 'Parsers' {
     It 'flags system packages from pkgFlags' {
         InModuleScope -ModuleName APKExtractor {
             $lines = @('Packages:', '  Package [android] (1):', '    pkgFlags=[ SYSTEM HAS_CODE PERSISTENT ]')
-            (ConvertFrom-ApkeDumpsys -Line $lines -PackageName 'android').IsSystem | Should -BeTrue
+            (ConvertFrom-ApkeDumpsysOutput -Line $lines -PackageName 'android').IsSystem | Should -BeTrue
         }
     }
 
     It 'returns nothing when the package is absent from dumpsys' {
         InModuleScope -ModuleName APKExtractor {
-            ConvertFrom-ApkeDumpsys -Line @('Packages:') -PackageName 'com.missing' | Should -BeNullOrEmpty
+            ConvertFrom-ApkeDumpsysOutput -Line @('Packages:') -PackageName 'com.missing' | Should -BeNullOrEmpty
         }
     }
 
@@ -520,8 +520,10 @@ Describe 'Commands against a simulated device' {
         It 'rejects a copy whose hash does not match the device and keeps nothing' {
             $null = Export-AndroidApk -PackageName 'com.example.corrupt' -OutputPath $script:Out -ErrorVariable failures -ErrorAction SilentlyContinue
 
-            $failures.Count | Should -Be 1
-            $failures[0].Exception.Message | Should -BeLike '*SHA-256 mismatch*'
+            # -ErrorVariable also collects the internal error that was caught and reported; check the reported one.
+            $reported = @($failures | Where-Object { $_.Exception.Message -like 'Failed to extract*' })
+            $reported.Count | Should -Be 1
+            $reported[0].Exception.Message | Should -BeLike '*SHA-256 mismatch*'
             $packageFolder = Join-Path -Path $script:Out -ChildPath 'com.example.corrupt'
             @(Get-ChildItem -LiteralPath $packageFolder -ErrorAction SilentlyContinue).Count | Should -Be 0
         }

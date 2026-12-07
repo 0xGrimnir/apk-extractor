@@ -159,7 +159,7 @@ function Get-ApkeRemotePath {
     $paths | Sort-Object -Property @{ Expression = { if ($_ -match '/base\.apk$') { 0 } else { 1 } } }, @{ Expression = { $_ } }
 }
 
-function ConvertFrom-ApkeDumpsys {
+function ConvertFrom-ApkeDumpsysOutput {
     <#
     .SYNOPSIS
         Extracts version, install and SDK details from 'dumpsys package <name>' output.
@@ -242,5 +242,5 @@ function Get-ApkePackageDetail {
 
     $result = Invoke-Adb -AdbPath $AdbPath -Serial $Serial -Arguments @('shell', 'dumpsys', 'package', $PackageName) -AllowFailure -TimeoutSeconds 120
     if ($result.ExitCode -ne 0) { return $null }
-    ConvertFrom-ApkeDumpsys -Line $result.Lines -PackageName $PackageName
+    ConvertFrom-ApkeDumpsysOutput -Line $result.Lines -PackageName $PackageName
 }
