@@ -3,7 +3,7 @@
 [![CI](https://github.com/0xGrimnir/apk-extractor/actions/workflows/ci.yml/badge.svg)](https://github.com/0xGrimnir/apk-extractor/actions/workflows/ci.yml)
 ![PowerShell 5.1 | 7+](https://img.shields.io/badge/PowerShell-5.1%20%7C%207%2B-5391FE?logo=powershell&logoColor=white)
 ![Windows | macOS | Linux](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-informational)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)
 
 Pull installed apps off an Android device over `adb`, completely and verifiably.
 
@@ -241,4 +241,6 @@ CI runs both on Windows (PowerShell 5.1 and 7), macOS and Linux for every push a
 
 ## License
 
-[MIT](LICENSE) (c) 2017-2026 Tyler L. Jones
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2017-2026 Tyler L. Jones.
+
+You are free to use, modify and redistribute APK Extractor, including in commercial work. Keep the [NOTICE](NOTICE) file and its attribution with any copy or derivative.

@@ -39,51 +39,23 @@ jobs:
           Write-Host 'No issues found.'
 
   test:
-    name: Pester (${{ matrix.os }}, ${{ matrix.shell }})
+    name: Pester (${{ matrix.os }}, PowerShell 7)
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            shell: pwsh
-          - os: windows-latest
-            shell: powershell
-          - os: ubuntu-latest
-            shell: pwsh
-          - os: macos-latest
-            shell: pwsh
+        os: [windows-latest, ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install Pester
-        shell: ${{ matrix.shell }}
-        run: |
-          [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-          Install-Module -Name Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck
-
       - name: Run tests
-        shell: ${{ matrix.shell }}
-        run: |
-          $PSVersionTable | Format-Table -AutoSize | Out-String | Write-Host
-          Import-Module -Name Pester -MinimumVersion 5.5.0
-          $config = New-PesterConfiguration
-          $config.Run.Path = './tests'
-          $config.Run.PassThru = $true
-          $config.Output.Verbosity = 'Detailed'
-          $result = Invoke-Pester -Configuration $config
+        shell: pwsh
+        run: ./tests/Invoke-PesterCI.ps1
 
-          # Surface failures as annotations on the run and pull request.
-          $escape = { param($text) ([string]$text) -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A' }
-          $escapeTitle = { param($text) (& $escape $text) -replace ':', '%3A' -replace ',', '%2C' }
-          foreach ($test in $result.Failed) {
-            $record = @($test.ErrorRecord)[0]
-            Write-Host ("::error title={0}::{1}" -f (& $escapeTitle $test.ExpandedPath), (& $escape $record.Exception.Message))
-          }
-          foreach ($block in @($result.FailedBlocks) + @($result.Containers | Where-Object { $_.Result -eq 'Failed' })) {
-            foreach ($record in @($block.ErrorRecord)) {
-              Write-Host ("::error title={0}::{1}" -f (& $escapeTitle "Setup: $($block.Name)"), (& $escape $record.Exception.Message))
-            }
-          }
-          if ($result.Result -ne 'Passed') { exit 1 }
+  test-windows-powershell:
+    name: Pester (windows-latest, Windows PowerShell 5.1)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests
+        shell: powershell
+        run: ./tests/Invoke-PesterCI.ps1

@@ -24,6 +24,7 @@ A ground-up rewrite as a cross-platform PowerShell module.
 
 - Runs on Windows, macOS and Linux, on Windows PowerShell 5.1 and PowerShell 7+.
 - No administrator rights required, and nothing is written to `C:\`. Output goes to `./apks` (or `-OutputPath`), organised by package and version.
+- License changed from MIT to Apache 2.0, with a NOTICE file for attribution.
 - `apke.ps1` is now a launcher for the module: no arguments starts interactive mode, package names extract directly.
 
 ### Removed
