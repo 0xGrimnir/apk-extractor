@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PSScriptAnalyzer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
+
+      - name: Analyze
+        shell: pwsh
+        run: |
+          $settings = './PSScriptAnalyzerSettings.psd1'
+          $results = @(Invoke-ScriptAnalyzer -Path ./APKExtractor -Recurse -Settings $settings)
+          $results += @(Invoke-ScriptAnalyzer -Path ./apke.ps1 -Settings $settings)
+          if ($results.Count -gt 0) {
+            $root = (Get-Location).Path
+            foreach ($r in $results) {
+              $file = $r.ScriptPath.Substring($root.Length + 1) -replace '\\', '/'
+              $message = ('{0}: {1}' -f $r.RuleName, $r.Message) -replace '%', '%25' -replace '\r', '%0D' -replace '\n', '%0A'
+              Write-Host "::error file=$file,line=$($r.Line)::$message"
+            }
+            throw "PSScriptAnalyzer found $($results.Count) issue(s)."
+          }
+          Write-Host 'No issues found.'
+
+  test:
+    name: Pester (${{ matrix.os }}, PowerShell 7)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run tests
+        shell: pwsh
+        run: ./tests/Invoke-PesterCI.ps1
+
+  test-windows-powershell:
+    name: Pester (windows-latest, Windows PowerShell 5.1)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run tests
+        shell: powershell
+        run: ./tests/Invoke-PesterCI.ps1

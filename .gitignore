@@ -1,0 +1,14 @@
+# Extracted apps (default output folder)
+/apks/
+*.apk
+*.partial-*/
+
+# Test output
+testResults.xml
+coverage.xml
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
